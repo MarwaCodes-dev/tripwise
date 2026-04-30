@@ -1,0 +1,32 @@
+City,Attraction Name,Type,Entry Fee (EGP),Suggested Time,Images
+Giza,Great Sphinx,Historical,200,1 hr,great-sphinx.jpg
+Giza,Pyramid Horse Riding ,Adventure,200,1 hr,images/horse-riding.jpg
+Giza,Grand Egyptian Museum,Historical,1450,3 hr,images/grand-egyptian-museum.jpg
+Giza,Camel Ride Experience,Adventure,500,2 hr,images/camel-ride-experience.jpg
+Giza,"
+Pharaonic Village",Cultural,600,2 hr,images/pharaonic-village.jpg
+Giza, Pyramids,Historical,400,2 hr,giza-pyramids.jpg
+Cairo,Egyptian Museum,Cultural,300,2 hr,images/egyptian-museum.jpg
+Cairo,Al-Azhar Park,Landmark,50,1 hr,images/al-azhar-park.jpg
+Cairo,Cairo Tower,Landmark,250,1 hr,images/cairo-tower.jpg
+Cairo,Citadel of Saladin,Historical,180,1.5 hr,images/citadel-of-salah-el-din.jpg
+Cairo,Mohamed Ali Mosque,Historical,0,1 hr,images/muhammad-ali-mosque.jpg
+Cairo,Coptic Cairo,Cultural,100,1.5 hr,images/coptic-cairo.jpg
+Cairo,Khan El Khalili,Cultural,0,2 hr,images/khan-el-khalili.jpg
+Luxor,Luxor Temple,Historical,150,1.5 hr,luxor-temple.jpg
+Luxor,Karnak Temple,Historical,200,2 hr,karnak-temple.jpg
+Luxor,Valley of the Kings,Historical,300,3 hr,images/valley-of-the-kings.jpg
+Luxor,Valley of the Queens,Historical,250,2 hr,images/valley-of-the-queens.jpg
+Luxor,Medinet Habu,Historical,180,1.5 hr,images/madinat-habu.jpg
+Luxor,Colossi of Memnon,Historical,0,0.5 hr,images/colossi-of-memnon.jpg
+Aswan,Temple of Philae,Historical,150,2 hr,images/temple-of-philae.jpg
+Aswan,Nubian Museum,Cultural,120,1 hr,images/nubian-museum.jpg
+Aswan,Aswan High Dam,Landmark,0,0.5 hr,images/aswan-high-dam.jpg
+Aswan,Unfinished Obelisk,Historical,80,0.5 hr,images/unfinished-obelisk.jpg
+Alexandria,Catacombs of Kom el Shoqafa,Historical,100,1 hr,images/catacombs-of-kom-el-shoqafa.jpg
+Alexandria,Bibliotheca Alexandrina,Cultural,80,1.5 hr,bibliotheca-alexandrina.jpg
+Alexandria,Montazah Palace Gardens,Cultural,50,2 hr,images/montazah-palace-gardens.jpg
+Alexandria,Pompey’s Pillar,Historical,70,0.5 hr,images/pompeys-pillar.jpg
+Alexandria,Fort Qaitbay,Historical,100,1 hr,images/fort-qaitbay.jpg
+Alexandria,Alexandria National Museum,Cultural,200,1 hr,images/alexandria-national-museum.jpg
+Alexandria,St. Mark's Cathedral,Cultural,0,1 hr,images/st-marks-cathedral.jpg
