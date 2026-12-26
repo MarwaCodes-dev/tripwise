@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState,useRef } from "react";
+import html2canvas from "html2canvas";
 import "./App.css";
+import jsPDF from "jspdf";
 
 export default function App() {
   console.log("APP IS RENDERING");
@@ -159,6 +161,7 @@ export default function App() {
   const [budget, setBudget] = useState("medium");
   const [tripPlan, setTripPlan] = useState([]);
   const [travelStyle, setTravelStyle] = useState("Historical");
+  const [estimatedTotalCost, setEstimatedTotalCost] = useState(0);
   const hotelImageMap = {
   Cairo: "/images/cairo-hotel.jpg",
   Giza: "/images/giza-hotel.jpg",
@@ -172,6 +175,7 @@ export default function App() {
     if (budget === "medium") return "Mid-range";
     return "Luxury";
   }, [budget]);
+  const itineraryRef = useRef(null);
 
   useEffect(() => {
     if (screen === "generating") {
@@ -196,15 +200,16 @@ export default function App() {
 
 async function generateTripPlan() {
   try {
-const response = await fetch(
-  `http://127.0.0.1:5000/trip?city=${destinationCity}&fromCity=${fromCity}&days=${days}&budget=${budget}&travelStyle=${travelStyle}`
-);
+    const response = await fetch(
+      `https://tripwise.ethiodeploy.app/trip?city=${destinationCity}&fromCity=${fromCity}&days=${days}&budget=${budget}&travelStyle=${travelStyle}`
+    );
 
     
 
     const data = await response.json();
     console.log("backend response:", data);
     console.log("Itinerary Array:", data.itinerary);
+    console.log("estimated total:", data.estimated_total_cost);
     
 
     const hotelName = data.recommended_hotel?.Hotel || "No hotel available";
@@ -220,6 +225,11 @@ const plan = (data.itinerary || []).map((item) => {
   : `No transportation data available from ${fromCity} to ${destinationCity}.`;
   const attractionName =
   item.attraction?.["Attraction Name"] || "Attraction not available";
+  const attractionCost = item.attraction_cost ?? 0;
+  const mealPrice = item.meal_price ?? 0;
+  const hotelPricePerNight = item.hotel_price_per_night ?? 0;
+  const hotelTotalCost = item.hotel_total_cost ?? 0;
+  const transportCost = item.transport_cost ?? 0;
 
   const attractionType =
   item.attraction?.Type || "";
@@ -229,33 +239,110 @@ const plan = (data.itinerary || []).map((item) => {
     ? `Enjoy ${attractionName}`
     : `Visit ${attractionName}`;
 
-return {
-  id: item.day || 1,
-  title:
-    item?.day === 1
-      ? `Day 1 - Travel from ${fromCity} to ${destinationCity}`
-      : `Day ${item.day} - Explore ${destinationCity}`,
-    image: item.attraction?.Images || "",
-  lines: [
-  ...(item.day === 1 ? [`Transport: ${transportText}`] : []),
-  attractionText,
-  item.restaurant?.["Restaurant Name"]
-    ? `Lunch/Dinner at ${item.restaurant["Restaurant Name"]}`
-    : "No restaurant available",
-  `Stay at ${hotelName}`,
-],
-  };
+        return {
+          id: item.day || 1,
+          title:
+            item?.day === 1
+              ? `Day 1 - Travel from ${fromCity} to ${destinationCity}`
+              : `Day ${item.day} - Explore ${destinationCity}`,
+            image: item.attraction?.Images || "",
+            hotel_price_per_night: item.hotel_price_per_night,
+            hotel_total_cost: item.hotel_total_cost,
+          lines: [
+          ...(item.day === 1 ? [`Transport: ${transportText}`] : []),
+
+          attractionText,
+
+          `Attraction entry fee: ${item.attraction_cost} EGP`,
+
+          item.restaurant?.["Restaurant Name"]
+            ? `Lunch/Dinner at ${item.restaurant["Restaurant Name"]}`
+            : "No restaurant available",
+
+          `Average meal price: ${item.meal_price} EGP`,
+
+          `Stay at ${hotelName}`,
+
+          
+        ],
+      };
 });
 
     console.log("Mapped plan:", plan);
+    console.log("Estimated total cost:", data.estimated_total_cost);
+
     setTripPlan(plan);
+    setEstimatedTotalCost(data.estimated_total_cost || 0);
   } catch (error) {
     console.error("Error fetching trip:", error);
     alert("ERROR OCCURRED - CHECK CONSOLE")
     setTripPlan([]);
-  }
+    setEstimatedTotalCost(0);
+      }
 }
+const downloadItinerary = () => {
+  const pdf = new jsPDF("p", "mm", "a4");
 
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+
+  let y = 18;
+
+  const addText = (text, size = 11, bold = false) => {
+    pdf.setFontSize(size);
+    pdf.setFont("helvetica", bold ? "bold" : "normal");
+
+    const lines = pdf.splitTextToSize(text, pageWidth - 30);
+
+    lines.forEach((line) => {
+      if (y > pageHeight - 20) {
+        pdf.addPage();
+        y = 18;
+      }
+
+      pdf.text(line, 15, y);
+      y += 7;
+    });
+  };
+
+  addText("TripWise Itinerary", 20, true);
+  y += 4;
+
+  addText(`${fromCity} → ${destinationCity} • ${budgetLabel} • ${travelStyle}`, 12, true);
+  y += 6;
+
+  addText("Recommended Hotel", 14, true);
+  addText(
+    tripPlan.length > 0
+      ? tripPlan[0].lines[tripPlan[0].lines.length - 1].replace("Stay at ", "")
+      : "No hotel available"
+  );
+
+  if (tripPlan?.[0]?.hotel_price_per_night) {
+    addText(`Price per night: ${tripPlan[0].hotel_price_per_night} EGP`);
+  }
+
+  if (tripPlan?.[0]?.hotel_total_cost) {
+    addText(`Total stay: ${tripPlan[0].hotel_total_cost} EGP`);
+  }
+
+  y += 5;
+
+  tripPlan.forEach((dayItem) => {
+    addText(dayItem.title, 14, true);
+
+    dayItem.lines.forEach((line) => {
+      addText(`• ${line}`, 11, false);
+    });
+
+    y += 5;
+  });
+
+  addText("Trip Cost Summary", 14, true);
+  addText(`Estimated total trip cost: ${estimatedTotalCost} EGP`);
+
+  pdf.save("TripWise-Itinerary.pdf");
+};
 async function handleGenerate() {
   console.log("HANDLE GENERATE");
   setScreen("generating");
@@ -272,6 +359,12 @@ async function handleGenerate() {
     setTripPlan([]);
     setScreen("welcome");
   }
+  function goBack() {
+  if (screen === "from") setScreen("destination");
+  else if (screen === "style") setScreen("from");
+  else if (screen === "days") setScreen("style");
+  else if (screen === "budget") setScreen("days");
+}
 
   return (
     <div className="app">
@@ -346,133 +439,145 @@ async function handleGenerate() {
               ))}
             </div>
 
-            <button
-              className="primary-btn"
-              onClick={() => setScreen("style")}
-              disabled={!fromCity}
-            >
-              Continue →
-            </button>
+            <div className="step-actions">
+
+  <button
+    className="secondary-btn"
+    onClick={() => setScreen("destination")}
+  >
+    ← Back
+  </button>
+
+  <button
+    className="primary-btn"
+    onClick={() => setScreen("style")}
+    disabled={!fromCity}
+  >
+    Continue →
+  </button>
+
+</div>
           </div>
         )}
 
-        {screen === "style" && (
-          <div className="screen step-screen">
-            <h2>Choose your travel style</h2>
-            <p className="subtext">Tell us what kind of trip you want</p>
+       {screen === "style" && (
+  <div className="screen step-screen">
+    <h2>Choose your travel style</h2>
+    <p className="subtext">Tell us what kind of trip you want</p>
 
-            <div className="options-grid">
-              {[
-                "Historical",
-                "Luxury",
-                "Cultural",
-                "Relaxation",
-                "Adventure",
-              ].map((style) => (
-                <button
-                  key={style}
-                  className={`option-btn ${
-                    travelStyle === style ? "selected" : ""
-                  }`}
-                  onClick={() => setTravelStyle(style)}
-                >
-                  {style}
-                </button>
-              ))}
-            </div>
+    <div className="options-grid">
+      {["Historical", "Luxury", "Cultural", "Relaxation", "Adventure"].map(
+        (style) => (
+          <button
+            key={style}
+            className={`option-btn ${travelStyle === style ? "selected" : ""}`}
+            onClick={() => setTravelStyle(style)}
+          >
+            {style}
+          </button>
+        )
+      )}
+    </div>
 
-            <button
-              className="primary-btn"
-              onClick={() => setScreen("days")}
-              disabled={!travelStyle}
-            >
-              Continue →
-            </button>
-          </div>
-        )}
+    <div className="step-actions">
+      <button className="secondary-btn" onClick={() => setScreen("from")}>
+        ← Back
+      </button>
 
-        {screen === "days" && (
-          <div className="screen step-screen">
-            <h2>Enter your trip duration</h2>
-            <p className="subtext">This helps us create the perfect itinerary</p>
+      <button
+        className="primary-btn"
+        onClick={() => setScreen("days")}
+        disabled={!travelStyle}
+      >
+        Continue →
+      </button>
+    </div>
+  </div>
+)}
 
-            <div className="days-row">
-              <input
-                className="days-input"
-                type="number"
-                min="1"
-                max="14"
-                value={days}
-                onChange={(e) => setDays(clampDays(e.target.value))}
-              />
-              <span className="days-label">days</span>
-            </div>
+{screen === "days" && (
+  <div className="screen step-screen">
+    <h2>Enter your trip duration</h2>
+    <p className="subtext">This helps us create the perfect itinerary</p>
 
-            <button
-              className="primary-btn"
-              onClick={() => setScreen("budget")}
-              disabled={!days || Number(days) < 1}
-            >
-              Continue →
-            </button>
-          </div>
-        )}
+    <div className="days-row">
+      <input
+        className="days-input"
+        type="number"
+        min="1"
+        max="14"
+        value={days}
+        onChange={(e) => setDays(clampDays(e.target.value))}
+      />
+      <span className="days-label">days</span>
+    </div>
 
-        {screen === "budget" && (
-          <div className="screen step-screen">
-            <h2>Choose your budget range</h2>
-            <p className="subtext">
-              We'll tailor your trip to match your budget
-            </p>
+    <div className="step-actions">
+      <button className="secondary-btn" onClick={() => setScreen("style")}>
+        ← Back
+      </button>
 
-            <div className="budget-list">
-              {[
-                { value: "low", label: "Low Budget", price: "0 - 5,000 EGP" },
-                {
-                  value: "medium",
-                  label: "Medium Budget",
-                  price: "5,000 - 15,000 EGP",
-                },
-                {
-                  value: "luxury",
-                  label: "High Budget",
-                  price: "15,000+ EGP",
-                },
-              ].map((item) => (
-                <button
-                  key={item.value}
-                  className={`budget-btn ${
-                    budget === item.value ? "selected" : ""
-                  }`}
-                  onClick={() => setBudget(item.value)}
-                >
-                  <span className="budget-title">{item.label}</span>
-                  <span className="budget-price">{item.price}</span>
-                </button>
-              ))}
-            </div>
+      <button
+        className="primary-btn"
+        onClick={() => setScreen("budget")}
+        disabled={!days || Number(days) < 1}
+      >
+        Continue →
+      </button>
+    </div>
+  </div>
+)}
 
-            <button
-              className="primary-btn"
-              onClick={handleGenerate}
-              disabled={!budget}
-            >
-              Continue →
-            </button>
-          </div>
-        )}
+{screen === "budget" && (
+  <div className="screen step-screen">
+    <h2>Choose your budget range</h2>
+    <p className="subtext">We'll tailor your trip to match your budget</p>
 
-        {screen === "generating" && (
-          <div className="screen step-screen">
-            <h2>Creating your personalized trip</h2>
-            <p className="subtext">TripWise AI is building your itinerary</p>
-            <div className="loader" />
-          </div>
-        )}
+    <div className="budget-list">
+      {[
+        { value: "low", label: "Budget-Friendly", price: "Affordable choices for simple trips" },
+        { value: "medium", label: "Mid Budget", price: "Comfortable options with moderate prices" },
+        { value: "luxury", label: "High Budget", price: "Higher-end travel experience" },
+      ].map((item) => (
+        <button
+          key={item.value}
+          className={`budget-btn ${budget === item.value ? "selected" : ""}`}
+          onClick={() => setBudget(item.value)}
+        >
+          <span className="budget-title">{item.label}</span>
+          <span className="budget-price">{item.price}</span>
+        </button>
+      ))}
+    </div>
+
+    <div className="step-actions">
+      <button className="secondary-btn" onClick={() => setScreen("days")}>
+        ← Back
+      </button>
+
+      <button
+        className="primary-btn"
+        onClick={handleGenerate}
+        disabled={!budget}
+      >
+        Generate Trip →
+      </button>
+    </div>
+  </div>
+)}
 
         {screen === "result" && (
-          <div className="screen result-screen">
+          <div className="screen result-screen" ref={itineraryRef}>
             <div className="result-header">
+              <button
+              className="top-icon-btn"
+              onClick={downloadItinerary}
+              title="Download itinerary"
+            >
+              ⭳
+            </button>
+              
+
               <h2>Your Personalized Trip Plan</h2>
               <p className="subtext">
                 based on your destination, budget, and travel style
@@ -493,14 +598,23 @@ async function handleGenerate() {
   <strong>Recommended Hotel</strong>
 <p>
   {tripPlan.length > 0
-    ? `Based on your budget: ${
-        tripPlan[0].lines[tripPlan[0].lines.length - 1].replace("Stay at ", "")
-      }`
-    : "No hotel available"}
+   ? `Based on your budget: ${
+    tripPlan[0].lines[tripPlan[0].lines.length - 1].replace("Stay at ", "")
+  }`
+: "No hotel available"}
+
+{tripPlan?.[0]?.hotel_price_per_night && (
+  <p>Price per night: {tripPlan[0].hotel_price_per_night} EGP</p>
+)}
+
+{tripPlan?.[0]?.hotel_total_cost && (
+  <p>Total stay: {tripPlan[0].hotel_total_cost} EGP</p>
+)}
 </p>
 </div>
 
             <div className="result-list">
+                
               {tripPlan.map((dayItem) => (
                 
                 <div key={dayItem.id} className="plan-card">
@@ -522,8 +636,14 @@ async function handleGenerate() {
               </div>
               ))}
             </div>
+                 {tripPlan.length > 0 && (
+                  <div className="plan-card">
+                    <h3>Trip Cost Summary</h3>
+                    <p>Estimated total trip cost: {estimatedTotalCost} EGP</p>
+                  </div>
+                )}
 
-            <div className="result-actions">
+            <div className="step-actions">
               <button className="secondary-btn" onClick={() => setScreen("budget")}>
                 Back
               </button>
@@ -534,6 +654,8 @@ async function handleGenerate() {
           </div>
         )}
       </div>
+ 
     </div>
+    
   );
 }
