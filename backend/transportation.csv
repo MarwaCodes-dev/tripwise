@@ -1,28 +1,35 @@
-From,To,Class,Transport_Type,Price_EGP,Notes;;;;
-"Cairo ,Alexandria,1st Class AC,Train,200,""Comfortable, spacious, AC""";;;;
-"Cairo ,Alexandria,2nd Class AC,Train,100,""AC, less spacious""";;;;
-Cairo;Giza;Green Bus;45;Standard
-"Cairo, Alexandria,VIP,Train,250,""Fast, modern, very comfortable""";;;;
-"Alexandria ,Cairo,1st Class AC,Train,200,""Comfortable, spacious, AC""";;;;
-"Alexandria ,Cairo,2nd Class AC,Train,100,""AC, less spacious""";;;;
-"Alexandria ,Cairo,VIP,Train,250,""Fast, modern, very comfortable""";;;;
-Cairo, Aswan,Sleeper,Train,1200,Overnight with bed & dinner;;;;
-"Cairo,Aswan,1st Class AC,Train,400,""Comfortable, AC""";;;;
-"Cairo ,Aswan,2nd Class AC,Train,250,""AC, less spacious""";;;;
-Cairo ,Aswan,Flight,Plane,2000,1.5 hrs;;;;
-Aswan ,Cairo,Sleeper,Train,1200,Overnight with bed & dinner;;;;
-"Aswan ,Cairo,1st Class AC,Train,400,""Comfortable, AC""";;;;
-"Aswan  ,Cairo,2nd Class AC,Train,250,""AC, less spacious""";;;;
-Aswan  ,Cairo,Flight,Plane,2000,1.5 hrs;;;;
-"Cairo  ,Luxor,1st Class AC,Train,300,""Comfortable, AC""";;;;
-"Cairo , Luxor,2nd Class AC,Train,180,""AC, less spacious""";;;;
-Cairo  ,Luxor,Flight,Plane,1700,1 hr;;;;
-"Luxor ,Cairo,1st Class AC,Train,300,""Comfortable, AC""";;;;
-"Luxor, Cairo,2nd Class AC,Train,180,""AC, less spacious""";;;;
-Luxor ,Cairo,Flight,Plane,1700,1 hr;;;;
-"Luxor ,Aswan,1st Class AC,Train,150,""AC, short trip""";;;;
-"Luxor  ,Aswan,2nd Class AC,Train,100,""AC, less spacious""";;;;
-"Luxor ,Aswan,Bus,Bus,90,""Economic, ~3 hrs""";;;;
-"Aswan ,Luxor,1st Class AC,Train,150,""AC, short trip""";;;;
-"Aswan  ,Luxor,2nd Class AC,Train,100,""AC, less spacious""";;;;
-"Aswan ,Luxor,Bus,Bus,90,""Economic, ~3 hrs""";;;;
+From,To,Class,Transport_Type,Price_EGP,Notes
+Cairo,Giza,Standard,Green Bus,45,"Budget public transport"
+Cairo,Giza,Uber,Private Car,200,"Standard Uber ride"
+Cairo,Giza,Premium Uber,Private Car,350,"Premium private transfer"
+
+Giza,Cairo,Standard,Green Bus,45,"Budget public transport"
+Giza,Cairo,Uber,Private Car,200,"Standard Uber ride"
+Giza,Cairo,Premium Uber,Private Car,350,"Premium private transfer"
+Cairo,Alexandria,2nd Class AC,Train,100,"Budget train ride"
+Cairo,Alexandria,1st Class AC,Train,200,"Comfortable AC train"
+Cairo,Alexandria,Premium Uber,Private Car,1800,"Private Uber ride to Alexandria"
+
+Alexandria,Cairo,2nd Class AC,Train,100,"Budget train ride"
+Alexandria,Cairo,1st Class AC,Train,200,"Comfortable AC train"
+Alexandria,Cairo,Premium Uber,Private Car,1800,"Private Uber ride to Cairo"
+Cairo,Aswan,Sleeper,Train,1200,"Overnight with bed and dinner"
+Cairo,Aswan,1st Class AC,Train,400,"Comfortable, AC"
+Cairo,Aswan,2nd Class AC,Train,250,"AC, less spacious"
+Cairo,Aswan,Flight,Plane,2000,"1.5 hrs"
+Aswan,Cairo,Sleeper,Train,1200,"Overnight with bed and dinner"
+Aswan,Cairo,1st Class AC,Train,400,"Comfortable, AC"
+Aswan,Cairo,2nd Class AC,Train,250,"AC, less spacious"
+Aswan,Cairo,Flight,Plane,2000,"1.5 hrs"
+Cairo,Luxor,1st Class AC,Train,300,"Comfortable, AC"
+Cairo,Luxor,2nd Class AC,Train,180,"AC, less spacious"
+Cairo,Luxor,Flight,Plane,1700,"1 hr"
+Luxor,Cairo,1st Class AC,Train,300,"Comfortable, AC"
+Luxor,Cairo,2nd Class AC,Train,180,"AC, less spacious"
+Luxor,Cairo,Flight,Plane,1700,"1 hr"
+Luxor,Aswan,1st Class AC,Train,150,"AC, short trip"
+Luxor,Aswan,2nd Class AC,Train,100,"AC, less spacious"
+Luxor,Aswan,Bus,Bus,90,"Economic, about 3 hrs"
+Aswan,Luxor,1st Class AC,Train,150,"AC, short trip"
+Aswan,Luxor,2nd Class AC,Train,100,"AC, less spacious"
+Aswan,Luxor,Bus,Bus,90,"Economic, about 3 hrs"
